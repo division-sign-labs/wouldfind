@@ -60,6 +60,8 @@ List the events separately from the results. A URL missing from both queries wou
 - **Deadline** is the last acceptable daily search. It must be in the test window. It defaults to the event date.
 - **IDs** are the exact URLs that count for that event. Add alternatives only if they would satisfy the same need. A copy on another site can count for a news feed. A feed for original announcements may require the publisher’s own page.
 
+If a feed returns a listed URL in a different form, such as `http` instead of `https`, a leading `www.`, a trailing slash or `utm_` tracking parameters, the report lists it under **Possible label mismatches**. It still counts as a miss. Add that form to `ids` if it should count.
+
 The long form below does the same comparison as the README example. Once you have saved those results, you can change the event file or deadline and score the feeds again for free.
 
 ```sh

@@ -225,6 +225,21 @@ def _single(items, demo, unit):
     yield _table("single", "Feed by date", ["First seen", unit[:-1].capitalize()], rows)
 
 
+def _near_miss_details(report):
+    if not report.get("near_misses"):
+        return
+    yield "<h3>Possible label mismatches</h3>"
+    yield "<p>These results differ from a listed URL only in form. They do not count.</p><ul>"
+    for miss in report["near_misses"]:
+        side = report.get("names", {}).get(miss["side"], miss["side"])
+        listed, found = (_url(u) or escape(u) for u in (miss["listed"], miss["found"]))
+        yield (
+            f"<li>{escape(miss['event'])} · {escape(side)} · {_date(miss['date'])}"
+            f"<br>Listed: {listed}<br>Found: {found}</li>"
+        )
+    yield "</ul>"
+
+
 def _duplicate_details(report, sides, heads):
     if report.get("possible_duplicates"):
         yield "<h3>Possible duplicates</h3>"
@@ -348,6 +363,7 @@ def to_html(report):
     parts.extend(_heading(report, sides, pair))
     if report["expected"]:
         parts.extend(_targets(report, sides, heads))
+        parts.extend(_near_miss_details(report))
     if pair:
         parts.extend(_impact(report))
     if "snapshot" not in report:

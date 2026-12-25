@@ -2,6 +2,9 @@
 
 from collections import Counter, defaultdict
 from datetime import date, timedelta
+from urllib.parse import urlsplit
+
+TRACKING = {"fbclid", "gclid", "dclid", "msclkid", "igshid", "mc_cid", "mc_eid"}
 
 
 def first_items(items):
@@ -113,6 +116,62 @@ def possible_duplicates(report):
     ]
 
 
+def _tracking(param):
+    key = param.split("=", 1)[0].casefold()
+    return key.startswith("utm_") or key in TRACKING
+
+
+def url_key(url):
+    """A loose form of a URL for hints only. Scores always use the exact URL.
+
+    Ignores the scheme, a leading www., default ports, the fragment, a trailing
+    slash and common tracking parameters such as utm_source.
+    """
+    try:
+        parts = urlsplit(url.strip())
+        port = parts.port
+    except ValueError:
+        return None
+    host = parts.hostname or ""
+    if not host:
+        return None
+    host = host.removeprefix("www.")
+    query = "&".join(p for p in parts.query.split("&") if p and not _tracking(p))
+    return host, None if port in (80, 443) else port, parts.path.rstrip("/"), query
+
+
+def near_misses(report):
+    """A result that differs from a listed URL only in form is a reason to review the
+    labels, never an automatic match."""
+    specs = report.get("expected_events") or []
+    listed = {value for spec in specs for value in spec["ids"]}
+    found = []
+    for spec in specs:
+        targets = {url_key(value): value for value in spec["ids"]}
+        targets.pop(None, None)
+        for side, items in report["timeline"].items():
+            if not targets or any(item["id"] in spec["ids"] for item in items):
+                continue
+            seen = set()
+            for item in items:
+                url = item["url"]
+                if not url or url in seen or item["id"] in listed:
+                    continue
+                target = targets.get(url_key(url))
+                if target:
+                    seen.add(url)
+                    found.append(
+                        {
+                            "event": spec["name"],
+                            "side": side,
+                            "listed": target,
+                            "found": url,
+                            "date": item["date"],
+                        }
+                    )
+    return found
+
+
 def trace_events(report):
     """Separate missed retrieval from a discarded or late selection."""
     if not report.get("history") or not report.get("expected_events"):
@@ -150,6 +209,7 @@ def enrich(report):
             row["trace"] = {side: trace[side] for side in report["timeline"]}
     report["summary"] = summarize(report)
     report["possible_duplicates"] = possible_duplicates(report)
+    report["near_misses"] = near_misses(report)
     if "after" in report:
         first, second = (first_items(items) for items in report["timeline"].values())
         report["urls" if "snapshot" in report else "ids"] = counts(first, second)

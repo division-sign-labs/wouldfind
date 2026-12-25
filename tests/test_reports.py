@@ -13,7 +13,7 @@ from wouldfind.feeds import Item, compare_feeds
 from wouldfind.progress import Progress
 from wouldfind.report import to_html, to_text
 from wouldfind.snapshot import build, plan
-from wouldfind.summary import enrich
+from wouldfind.summary import enrich, url_key
 
 
 def item(id, day=1, title=None):
@@ -133,6 +133,46 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(r["summary"]["feed"]["repeated_ids"], 1)
         self.assertEqual(len(r["possible_duplicates"]), 1)
         self.assertIn("Possible duplicates", to_html(r))
+
+    def test_url_variant_of_a_listed_link_is_a_hint_not_a_match(self):
+        listed = "https://blog.example.org/2026/06/release/"
+        variant = "http://www.blog.example.org/2026/06/release?utm_source=feed#top"
+        labels = {"events": [{"date": "2026-06-01", "name": "Release", "ids": [listed]}]}
+        before = [Item(variant, date(2026, 6, 2), "Release", variant)]
+        after = [Item(listed, date(2026, 6, 3), "Release", listed)]
+        r = compare_feeds(before, after, labels)
+        r["expected_events"] = labels["events"]
+        enrich(r)
+        self.assertEqual((r["before"]["missed"], r["after"]["missed"]), (1, 0))
+        hint = {"event": "Release", "side": "before", "listed": listed, "found": variant}
+        self.assertEqual(r["near_misses"], [{**hint, "date": "2026-06-02"}])
+        self.assertIn("Possible label mismatches", to_text(r, width=80))
+        self.assertIn("Possible label mismatches", to_html(r))
+
+    def test_no_url_hint_when_the_exact_link_was_found(self):
+        listed = "https://example.org/a"
+        labels = {"events": [{"date": "2026-06-01", "name": "A", "ids": [listed]}]}
+        feed = [
+            Item(listed + "/", date(2026, 6, 1), "A", listed + "/"),
+            Item(listed, date(2026, 6, 2), "A", listed),
+        ]
+        r = compare_feeds(feed, labels=labels)
+        r["expected_events"] = labels["events"]
+        self.assertEqual(enrich(r)["near_misses"], [])
+        self.assertNotIn("Possible label mismatches", to_text(r, width=80))
+
+    def test_url_hint_keeps_paths_and_real_parameters(self):
+        key = url_key("https://a.org/x?id=7")
+        self.assertEqual(url_key("http://www.a.org:80/x/?utm_medium=rss&id=7&fbclid=1#s"), key)
+        for other in (
+            "https://a.org/y",
+            "https://a.org/x?id=8",
+            "https://b.org/x?id=7",
+            "https://a.org:8443/x?id=7",
+            "not a url",
+            "custom-id",
+        ):
+            self.assertNotEqual(url_key(other), key)
 
     def test_event_match_can_span_two_urls(self):
         labels = {"events": [{"date": "2026-06-01", "name": "One event", "ids": ["x", "y"]}]}
