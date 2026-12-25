@@ -126,11 +126,12 @@ def label_index(labels):
     return links, expected, excluded
 
 
-def compare_feeds(before: Iterable[Item], after: Iterable[Item], labels=None):
+def compare_feeds(before: Iterable[Item], after=None, labels=None):
     """Compare first sightings. Without labels, identity is exact item ID."""
     links, expected, excluded = label_index({} if labels is None else labels)
-    sides = [sorted(side, key=lambda item: item.day) for side in (before, after)]
-    first = [{}, {}]
+    inputs = {"feed": before} if after is None else {"before": before, "after": after}
+    sides = [sorted(side, key=lambda item: item.day) for side in inputs.values()]
+    first = [{} for _ in sides]
     counts = []
     for i, side in enumerate(sides):
         kinds = Counter()
@@ -157,15 +158,35 @@ def compare_feeds(before: Iterable[Item], after: Iterable[Item], labels=None):
             }
         )
 
+    report = {
+        **dict(zip(inputs, counts)),
+        "expected": len(expected),
+        "has_labels": labels is not None,
+        "timeline": {key: [item.as_dict() for item in side] for key, side in zip(inputs, sides)},
+    }
     rows = []
-    for key in dict.fromkeys([*expected, *first[0], *first[1]]):
-        a, b = first[0].get(key), first[1].get(key)
+    keys = dict.fromkeys(expected)
+    for index in first:
+        keys.update(dict.fromkeys(index))
+    for key in keys:
+        a = first[0].get(key)
+        b = first[1].get(key) if after is not None else None
         if key in expected:
             name, start, due = expected[key]
             category = "required"
         else:
             name, start, due = (a or b).title, (a or b).day, None
             category = "irrelevant" if key in excluded else "unreviewed"
+        row = {
+            "name": name,
+            "category": category,
+            "date": start.isoformat(),
+            "deadline": due.isoformat() if due else None,
+        }
+        rows.append(row)
+        if after is None:
+            row["feed"] = a.as_dict() if a else None
+            continue
         delta = (b.day - a.day).days if a and b else None
         if not a and not b:
             change = "missed by both"
@@ -179,25 +200,11 @@ def compare_feeds(before: Iterable[Item], after: Iterable[Item], labels=None):
             change = "changed"
         else:
             change = "same"
-        rows.append(
-            {
-                "name": name,
-                "category": category,
-                "change": change,
-                "date": start.isoformat(),
-                "deadline": due.isoformat() if due else None,
-                "before": a.as_dict() if a else None,
-                "after": b.as_dict() if b else None,
-                "days": delta,
-            }
+        row.update(
+            change=change,
+            before=a.as_dict() if a else None,
+            after=b.as_dict() if b else None,
+            days=delta,
         )
-    return {
-        "before": counts[0],
-        "after": counts[1],
-        "expected": len(expected),
-        "has_labels": labels is not None,
-        "changes": sorted(rows, key=lambda r: r["date"]),
-        "timeline": {
-            k: [item.as_dict() for item in side] for k, side in zip(("before", "after"), sides)
-        },
-    }
+    report["entries" if after is None else "changes"] = sorted(rows, key=lambda r: r["date"])
+    return report

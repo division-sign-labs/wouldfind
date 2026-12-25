@@ -18,6 +18,15 @@ A single headline can list several Python versions. A filter that requires the e
 
 This tests two text filters after collection. To change which pages a search engine retrieves, [compare two Snapshot queries](snapshot.md).
 
+## Review a single feed
+
+```sh
+python3 -m wouldfind feeds current.jsonl --html runs/current.html
+python3 -m wouldfind replay history.jsonl current.json --events events.json --check
+```
+
+A single export shows the first date each ID appeared and the number of times it repeated. To count missed or late events, supply a separate list of expected events. Without an observation schedule a missing day could be a gap in the archive. Only Snapshot reports count days with no new links.
+
 ## Compare two exports
 
 ```sh
@@ -97,6 +106,6 @@ The console lists every expected event and the first appearances that changed. T
 
 - `--json` prints the complete report, including both timelines. The signed `days` field is the second date minus the first. A negative value means earlier.
 - `--html report.html` writes a new local file. It will not overwrite an existing file.
-- `--check` requires expected events. It exits with status 1 for a missed or late event in the second feed, even if the first feed also missed it. The command exits with status 2 for invalid input. A successful report without a check exits with status 0.
+- `--check` requires expected events. It exits with status 1 for a missed or late event in the second or only feed, even if the first feed also missed it. The command exits with status 2 for invalid input. A successful report without a check exits with status 0.
 
 Keep private exports, prompts and reports in the ignored `runs/` folder.

@@ -24,7 +24,7 @@ wouldfind = "wouldfind.__main__:main"
 packages = ["wouldfind"]
 
 [tool.setuptools.package-data]
-wouldfind = ["examples/*.json", "examples/*.jsonl", "examples/*.csv"]
+wouldfind = ["report.css", "examples/*.json", "examples/*.jsonl", "examples/*.csv"]
 
 [tool.ruff]
 line-length = 100

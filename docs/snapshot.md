@@ -1,8 +1,25 @@
-# Backtest two feeds with Exa Snapshot
+# Test feeds with Exa Snapshot
 
 A feed runs one query each day. For every date in the test, wouldfind requests up to eight results for each query. It records when each exact URL first appears. The test uses Exa’s stored pages and does not create a monitor or send alerts.
 
-## Preview a week
+## Test one query
+
+```sh
+python3 -m wouldfind snapshot "Python 3.14 release news" --days 7
+```
+
+One query means one search per day. The first day gives you a starting list. Later days show only links the feed has not shown before. A day without any new links can still have search results. Expand the daily table in the HTML report to see those days.
+
+## Follow a run
+
+- While new searches run, the terminal shows completed searches, the current date and how many responses came from the cache. Use `--quiet` to hide progress. Progress goes to standard error and is off for `--json`.
+- The final summary lists the first day, new links, repeat results and any missed or late updates. Use `--all` to print the complete link list. `--html` includes every link even when the terminal shows only a sample.
+- **Repeat results** count every return of the same URL after the first, separately for each feed. **Repeat coverage** counts different IDs assigned to the same expected event. The report flags matching titles at different URLs for review. It ignores case and extra spaces when matching titles. It never merges them on title alone.
+- The JSON fields `added` and `dropped` describe a switch from the first feed to the second over the full period. They mean only in B and only in A. They do not describe a page appearing or disappearing from the web. For labeled events, the first matching URL on each side determines the change.
+- In a one-feed JSON report, `feed` contains totals and `entries` contains first appearances. With two feeds, use `before`, `after` and `changes`. In either case, `summary` contains the derived counts and `searches` includes exact URL frequencies.
+- Without expected events, the CLI and HTML leave misses unknown. In JSON, check `expected` before interpreting the missed or late counts.
+
+## Preview two queries
 
 ```sh
 python3 -m wouldfind snapshot "Python 3.14 release news" "Python 3.14 release news from Python Insider" --days 7
@@ -51,11 +68,11 @@ python3 -m wouldfind snapshot \
   --days 7 --end 2026-12-13 --events wouldfind/examples/python-release.json --check
 ```
 
-With `--check`, status 0 means Feed B found every required event by its deadline. Status 1 means at least one miss or late result. Status 2 means the test could not run, including a preview with missing responses. Without `--check`, a successful comparison exits with status 0 even when a feed misses an event.
+With `--check`, status 0 means the proposed or only feed found every required event by its deadline. Status 1 means at least one miss or late result. Status 2 means the test could not run, including a preview with missing responses. Without `--check`, a successful comparison exits with status 0 even when a feed misses an event.
 
 ## Read the results
 
-- **Only A** lists links that disappear if you switch to B. **Only B** lists additions. Among links in both feeds, compare the first dates.
+- **Only in A** lists links that disappear if you switch to B. **Only in B** lists additions. Among links in both feeds, compare the first dates.
 - An event counts once when the first acceptable URL appears. Extra matching URLs count as repeats. Other URLs need review unless you explicitly label them irrelevant.
 - A miss means none of the accepted URLs appeared in the returned results. The page could be absent from Exa’s archive or outside the first eight. A matching URL alone cannot prove the page contained a particular fact.
 - The first search date is an observation at a daily cutoff. It cannot tell you the exact time an alert would have reached a reader. Treat the first day as the starting list of links. Some may have existed long before the test.

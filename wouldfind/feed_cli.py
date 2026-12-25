@@ -6,6 +6,7 @@ from pathlib import Path
 from .feeds import apply_rule, compare_feeds
 from .formats import load_feed, read_json
 from .report import to_html, to_text, write_report
+from .summary import enrich
 
 EXAMPLES = Path(__file__).resolve().parent / "examples"
 
@@ -18,15 +19,22 @@ def display(args, a, b, labels, names, description, notes, extra=None):
         notes.append(
             "Matched by exact ID or URL. Supply an event list to measure misses and delays."
         )
-    report.update(names=dict(zip(("before", "after"), names)), description=description, notes=notes)
+    report.update(names=dict(zip(report["timeline"], names)), description=description, notes=notes)
     if extra:
         report.update(extra)
+    if report["expected"]:
+        report["expected_events"] = labels["events"]
+    enrich(report)
     if args.html:
         write_report(args.html, to_html(report))
-    print(json.dumps(report, ensure_ascii=False, indent=2) if args.json else to_text(report))
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print(to_text(report, full=args.all))
     if args.html and not args.json:
         print(f"\nReport saved to {args.html}")
-    return int(args.check and (report["after"]["missed"] + report["after"]["late"]) > 0)
+    target = report["feed" if b is None else "after"]
+    return int(args.check and (target["missed"] + target["late"]) > 0)
 
 
 def labels_for(args):
@@ -35,7 +43,7 @@ def labels_for(args):
 
 def compare(args):
     a, dates_a = load_feed(args.before)
-    b, dates_b = load_feed(args.after)
+    b, dates_b = load_feed(args.after) if args.after else (None, None)
     notes = []
     if "publication dates" in (dates_a, dates_b):
         notes.append(
@@ -46,8 +54,8 @@ def compare(args):
         a,
         b,
         labels_for(args),
-        ("Before", "After"),
-        f"Before: {Path(args.before).name}   After: {Path(args.after).name}",
+        [Path(file).name for file in [args.before, args.after] if file],
+        "Saved feed exports" if args.after else "Saved feed export",
         notes,
     )
 
@@ -63,9 +71,12 @@ def replay(args):
         history, before, after = args.history, args.before, args.after
         labels = labels_for(args)
     items, dates = load_feed(history)
-    rules = [read_json(before), read_json(after)]
-    a, b = [apply_rule(items, rule) for rule in rules]
-    names = [rule.get("name", side) for rule, side in zip(rules, ("Before", "After"))]
+    rules = [read_json(before)]
+    if after:
+        rules.append(read_json(after))
+    a = apply_rule(items, rules[0])
+    b = apply_rule(items, rules[1]) if after else None
+    names = [rule.get("name", Path(path).name) for rule, path in zip(rules, (before, after))]
     if any(not isinstance(name, str) or not name.strip() for name in names):
         raise ValueError("Use a nonempty string for each rule name")
     notes = []
@@ -110,9 +121,12 @@ def output_options(parser):
         "--html", metavar="PATH", help="Write a standalone report to a new HTML file."
     )
     parser.add_argument(
+        "--all", action="store_true", help="Print the full list of items in the terminal."
+    )
+    parser.add_argument(
         "--check",
         action="store_true",
-        help="Exit 1 if the second feed misses a required event or is late.",
+        help="Exit 1 if the proposed or only feed misses a required event or finds it late.",
     )
 
 
@@ -126,15 +140,15 @@ def register(subs):
     output_options(cmd)
     cmd.set_defaults(action=replay)
     for name, help_text in [
-        ("feeds", "Compare two saved feeds or exports."),
-        ("replay", "Run two filters on the same saved feed history."),
+        ("feeds", "Review one saved feed or compare two exports."),
+        ("replay", "Run one or two filters on saved feed history."),
     ]:
         cmd = subs.add_parser(name, help=help_text)
         if name == "replay":
             cmd.add_argument("history", help="Saved history in JSONL, JSON, CSV, RSS or Atom.")
         what = "filter JSON" if name == "replay" else "feed export"
         cmd.add_argument("before", help=f"Original {what}.")
-        cmd.add_argument("after", help=f"Proposed {what}.")
+        cmd.add_argument("after", nargs="?", help=f"Proposed {what} for comparison.")
         cmd.add_argument(
             "--events", metavar="PATH", help="File of expected events and optional irrelevant IDs."
         )

@@ -1,8 +1,8 @@
 # wouldfind
 
-Backtest a change to the Exa query that powers your feed.
+Backtest a feed or compare two versions with Exa Snapshot.
 
-Run two queries against the same dates with Exa Snapshot. See which links the new query adds, which it drops and which it finds sooner. Give wouldfind a list of updates you care about and it can flag a miss even when both queries miss it.
+Run a search query or your own research agent on past dates. See which links would have reached readers, how early they appeared and how much the searches cost. Supply a list of expected updates to catch misses, even when both feeds missed the same story.
 
 ## Quickstart
 
@@ -10,7 +10,7 @@ You maintain a feed for Python 3.14 releases. On December 8, 2026, Python Inside
 
 - **Feed A** uses `Python 3.14 release news`.
 - **Feed B** uses `Python 3.14 release news from Python Insider`.
-- **Target** is the [December 8 announcement](https://blog.python.org/2026/12/python-3153-31411/). The test looks for its exact URL.
+- **Target** is the exact URL of the December 8 announcement. <https://blog.python.org/2026/12/python-3153-31411/>
 
 ### Preview the searches for free
 
@@ -33,13 +33,15 @@ Estimated cost: $0.098 for new searches
 
 ### Run the test with your Exa key
 
-[Exa Snapshot](https://exa.ai/docs/search/snapshot) requires a Developer, Growth or Enterprise plan. The free Starter plan excludes Snapshot. Put your own key in a file named `.env` in the directory where you run the command. Git ignores this file.
+Exa Snapshot requires a Developer, Growth or Enterprise plan. The free Starter plan excludes Snapshot. See <https://exa.ai/docs/search/snapshot>.
+
+Put your key in a file named `.env` in the directory where you run the command. Git ignores this file.
 
 ```dotenv
 EXA_API_KEY=your_key_here
 ```
 
-Run the same test with a 10-cent budget. Only `--go` authorizes new searches. The budget uses [Exa’s published Auto price](https://exa.ai/docs/admin/pricing). Exa determines the final charge.
+Run the same test with a 10-cent budget. Only `--go` authorizes new searches. The estimate uses Exa’s Auto price. Exa determines the final charge. See <https://exa.ai/docs/admin/pricing>.
 
 ```sh
 python3 -m wouldfind snapshot --go --max-usd 0.10
@@ -56,19 +58,46 @@ python3 -m wouldfind snapshot
 python3 -m wouldfind snapshot --html runs/report.html
 ```
 
-Open `runs/report.html` to inspect the two timelines. Once all 14 searches are saved, the same test runs offline without a key. With a partial cache, the preview shows the cost of finishing it. Use a new filename for each HTML report.
+Open `runs/report.html` to see the two queries and results side by side. Once all 14 searches are saved, the same test runs offline without a key. With a partial cache, the preview shows the cost of finishing it. Use a new filename for each HTML report.
 
-## Test your own feed
+## Test one feed
 
-Put your current query first and the proposed query second. Start with a week. The preview prints a command you can copy to run those exact dates.
+Give wouldfind one query to see what a reader would get in a week.
+
+```sh
+python3 -m wouldfind snapshot "Acme product announcements" --days 7
+```
+
+The report separates the links present on day one from links first seen later. It counts days with no new links and shows which pages kept returning. A link that appears in 30 daily searches contributes one feed item and 29 repeat results.
+
+## Compare two feeds
+
+Put the current query first and the proposed query second. The preview prints a command you can copy to run the same dates.
 
 ```sh
 python3 -m wouldfind snapshot "Acme product announcements" "Acme product launches and release notes" --days 7
 ```
 
-Each feed shows a URL once, on the first day Exa returns it. Different articles about the same event count as separate links. Use an [event list](docs/snapshot.md#check-for-a-specific-update) to group them and set a deadline. Add `--check` to fail a build if Feed B misses a required update or finds it late.
+| Where a link appears | If you switch from A to B |
+| --- | --- |
+| Only in A | You stop seeing this link. |
+| Only in B | You start seeing this link. |
+| In both | Compare the first dates to see which query found it sooner. |
 
-The [Snapshot guide](docs/snapshot.md) covers dates, costs, saved responses and what the results can tell you.
+Two articles can describe the same event. To measure misses, supply a separate [list of expected updates](docs/snapshot.md#check-for-a-specific-update) and the URLs that count for each one. Use `--check` to fail a build if the proposed or only feed misses a required update or finds it late.
+
+The terminal shows progress and a short comparison. Use `--all` for every link, `--html runs/comparison.html` for a side-by-side report or `--json` for the data. See the [Snapshot guide](docs/snapshot.md) for details.
+
+## Test an agent
+
+If your agent chooses its own queries, pass it a dated search function through the [Python API](docs/agents.md). It can run follow-up searches and choose what to publish. The report separates pages the agent never retrieved from pages it found and left out.
+
+If you already have logs, review one export or compare two.
+
+```sh
+python3 -m wouldfind feeds runs/agent.jsonl
+python3 -m wouldfind feeds runs/current.jsonl runs/agent.jsonl
+```
 
 ## Try it without an Exa account
 

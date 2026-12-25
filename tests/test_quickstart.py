@@ -79,7 +79,7 @@ class QuickstartTests(unittest.TestCase):
         Path(".env").write_text("EXA_API_KEY=local-value\n")
         self.assertIn("--max-usd", self.cli(*paid, "0.09", status=2))
         self.cli("snapshot", "--go", status=2)
-        self.cli("snapshot", "alone", status=2)
+        self.cli("snapshot", "one", "two", "three", status=2)
         self.cli("snapshot", "--max-usd", "1")
         self.connect.assert_not_called()
 
@@ -121,7 +121,10 @@ class QuickstartTests(unittest.TestCase):
         self.assertEqual(cached["snapshot"]["cached"], 14)
         self.assertIn("Mode: Offline replay", self.cli())
         self.assertEqual(self.conn.request.call_count, 14)
-        self.assertIn("2026-12-11 (late)", Path("runs/report.html").read_text())
+        html = Path("runs/report.html").read_text()
+        self.assertIn('datetime="2026-12-11"', html)
+        self.assertIn('<span class="tag late">Late</span>', html)
+        self.assertIn("2 days earlier", html)
         for value in [text, report] + [
             p.read_text() for p in Path("runs").rglob("*") if p.is_file()
         ]:

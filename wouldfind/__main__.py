@@ -99,7 +99,7 @@ def alerts(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="wouldfind",
-        description="Backtest two feed queries with Exa Snapshot. Run without arguments to preview the example.",
+        description="Backtest one or two feeds with Exa Snapshot. Run without arguments to preview the example.",
     )
     subs = parser.add_subparsers(dest="command", required=True)
     feed_cli.register(subs)
@@ -130,6 +130,9 @@ def main(argv=None):
     args = parser.parse_args((sys.argv[1:] if argv is None else argv) or ["snapshot"])
     try:
         return args.action(args)
+    except KeyboardInterrupt:
+        print("Interrupted. Completed searches are still saved.", file=sys.stderr)
+        return 130
     except (KeyError, OSError, ValueError, TypeError, AttributeError) as error:
         parser.error(str(error))
 
