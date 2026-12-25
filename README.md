@@ -1,8 +1,16 @@
 # wouldfind
 
-Backtest a feed or compare two versions with Exa Snapshot.
+Use Exa Snapshot to replay a search query or [your own research agent](docs/agents.md) on past dates.
 
-Run a search query or your own research agent on past dates. See which links would have reached readers, how early they appeared and how much the searches cost. Supply a list of expected updates to catch misses, even when both feeds missed the same story.
+**We’re starting with search feeds.** Test one feed or compare two side by side. See which links readers would have received each day and how much the searches would have cost. Supply a list of expected updates to see what each feed missed.
+
+**We plan to train an open-source adaptive query model** that uses each search response to decide what to search for next. We’ll use wouldfind to record our own research runs and compare which follow-up queries uncover new evidence.
+
+<a name="next-steps"></a>
+**Next steps**
+
+- [ ] Publish datasets that show the queries, results, and new facts from each round of research. <https://github.com/division-sign-labs/wouldfind/issues/1>
+- [ ] Release the model. It will filter results against your criteria and, on request, extract and reconcile facts across rounds. <https://github.com/division-sign-labs/wouldfind/issues/2>
 
 ## Quickstart
 
@@ -127,11 +135,6 @@ wouldfind snapshot
 ```
 
 Run the tests from the repository root with `python3 -m unittest`. They make no network requests.
-
-## Next steps
-
-- [ ] Publish research trace datasets with each round’s queries, results, and new facts. <https://github.com/division-sign-labs/wouldfind/issues/1>
-- [ ] Release an open-source adaptive research model. It uses each response to write follow-up queries, filters results against your criteria, and can extract unique facts across rounds. <https://github.com/division-sign-labs/wouldfind/issues/2>
 
 ## License
 
