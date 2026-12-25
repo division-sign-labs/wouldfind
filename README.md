@@ -1,15 +1,15 @@
 # wouldfind
 
-Use Exa Snapshot to replay a search query or [your own research agent](docs/agents.md) on past dates.
+**Improve search queries and feeds by backtesting them with Exa Snapshot.**
 
-**We’re starting with search feeds.** Test one feed or compare two side by side. See which links readers would have received each day and how much the searches would have cost. Supply a list of expected updates to see what each feed missed.
+We’re starting with search feeds. Replay a query or [your own research agent](docs/agents.md) on past dates. Test one feed or compare two side by side. See which links readers would have received each day and how much the searches would have cost. Supply a list of expected updates to see what each feed missed.
 
-**We plan to train an open-source adaptive query model** that uses each search response to decide what to search for next. We’ll use wouldfind to record our own research runs and compare which follow-up queries uncover new evidence.
+**We plan to train an open-source adaptive query model** that uses each search response to decide what to search for next. We could use wouldfind to evaluate it against a fixed set of queries. With the same search budget, which approach finds more expected updates on time?
 
 <a name="next-steps"></a>
-**Next steps**
+**Next steps for the model**
 
-- [ ] Publish datasets that show the queries, results, and new facts from each round of research. <https://github.com/division-sign-labs/wouldfind/issues/1>
+- [ ] Publish datasets from our research agent that show each round’s queries, results, and new facts. <https://github.com/division-sign-labs/wouldfind/issues/1>
 - [ ] Release the model. It will filter results against your criteria and, on request, extract and reconcile facts across rounds. <https://github.com/division-sign-labs/wouldfind/issues/2>
 
 ## Quickstart
