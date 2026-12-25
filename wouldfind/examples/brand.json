@@ -1,0 +1,27 @@
+{
+  "task": "Find the official recall notices for Cuisinart grill brushes.",
+  "as_of": "2026-10-31",
+  "provider": "Illustration using four public notices",
+  "settings": {},
+  "query": "Cuisinart",
+  "results": [
+    {
+      "url": "https://www.cpsc.gov/Recalls/2026/Conair-Recalls-Over-One-Million-Cuisinart-Grill-Brushes-Due-to-Ingestion-Hazard",
+      "date": "2026-07-02",
+      "title": "Cuisinart grill brushes recalled",
+      "text": "The first recall covers about 1,719,995 brushes."
+    },
+    {
+      "url": "https://www.cpsc.gov/Recalls/2026/Conair-Recalls-Cuisinart-Propel-Four-Burner-3-In-1-Gas-Grills-Due-to-Risk-of-Serious-Injury-from-Laceration-Hazard",
+      "date": "2026-07-09",
+      "title": "Cuisinart gas grill recalled",
+      "text": "The notice concerns a gas grill, a different product."
+    },
+    {
+      "url": "https://www.cpsc.gov/Recalls/2026/Conair-Expands-Recall-of-Cuisinart-Grill-Brushes-Due-to-Ingestion-Hazard-Over-3-6-Million-Brushes-Now-Recalled",
+      "date": "2026-08-27",
+      "title": "Cuisinart grill brush recall expands",
+      "text": "The expansion adds about 1,905,805 brushes, bringing the total to about 3,625,800."
+    }
+  ]
+}

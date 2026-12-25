@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wouldfind"
+version = "0.1.0"
+description = "Backtest changes to search feeds with Exa Snapshot or saved results."
+requires-python = ">=3.9"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+keywords = ["feeds", "backtesting", "rss", "search", "evaluation"]
+
+[project.urls]
+Repository = "https://github.com/division-sign-labs/wouldfind"
+Issues = "https://github.com/division-sign-labs/wouldfind/issues"
+
+[project.scripts]
+wouldfind = "wouldfind.__main__:main"
+
+[tool.setuptools]
+packages = ["wouldfind"]
+
+[tool.setuptools.package-data]
+wouldfind = ["examples/*.json", "examples/*.jsonl", "examples/*.csv"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"

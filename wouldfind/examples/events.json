@@ -1,0 +1,31 @@
+{
+  "events": [
+    {
+      "name": "Batch API v2 launch",
+      "date": "2026-06-01",
+      "ids": [
+        "docs-v2",
+        "launch",
+        "coverage"
+      ]
+    },
+    {
+      "name": "Request limit reduced",
+      "date": "2026-06-04",
+      "ids": [
+        "limits"
+      ]
+    },
+    {
+      "name": "API v1 shutdown delayed",
+      "date": "2026-06-05",
+      "ids": [
+        "delay",
+        "recap"
+      ]
+    }
+  ],
+  "irrelevant": [
+    "gallery"
+  ]
+}
