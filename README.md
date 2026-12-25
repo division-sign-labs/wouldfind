@@ -128,6 +128,11 @@ wouldfind snapshot
 
 Run the tests from the repository root with `python3 -m unittest`. They make no network requests.
 
+## Next steps
+
+- [ ] Publish research trace datasets with each round’s queries, results, and new facts.
+- [ ] Release an open-source model that uses new results to write follow-up queries and extracts each fact only once.
+
 ## License
 
 [MIT](LICENSE)
