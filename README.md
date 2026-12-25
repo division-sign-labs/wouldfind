@@ -130,8 +130,8 @@ Run the tests from the repository root with `python3 -m unittest`. They make no 
 
 ## Next steps
 
-- [ ] Publish research trace datasets with each round’s queries, results, and new facts.
-- [ ] Release an open-source model that uses new results to write follow-up queries and extracts each fact only once.
+- [ ] Publish research trace datasets with each round’s queries, results, and new facts. <https://github.com/division-sign-labs/wouldfind/issues/1>
+- [ ] Release an open-source adaptive research model. It uses each response to write follow-up queries, filters results against your criteria, and can extract unique facts across rounds. <https://github.com/division-sign-labs/wouldfind/issues/2>
 
 ## License
 
