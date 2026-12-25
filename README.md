@@ -2,7 +2,7 @@
 
 **Improve search queries and feeds by backtesting them with Exa Snapshot.**
 
-We’re starting with search feeds. Replay a query or [your own research agent](docs/agents.md) on past dates. Test one feed or compare two side by side. See which links readers would have received each day and how much the searches would have cost. Supply a list of expected updates to see what each feed missed.
+Replay a query or [your own research agent](docs/agents.md) on past dates. Test one feed or compare two side by side. See which links readers would have received each day and how much the searches would have cost. Supply a list of expected updates to see what each feed missed.
 
 **We plan to train an open-source adaptive query model** that uses each search response to decide what to search for next. We could use wouldfind to evaluate it against a fixed set of queries. With the same search budget, which approach finds more expected updates on time?
 
