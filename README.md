@@ -6,11 +6,6 @@ We’re starting with search feeds. Replay a query or [your own research agent](
 
 **We plan to train an open-source adaptive query model** that uses each search response to decide what to search for next. We could use wouldfind to evaluate it against a fixed set of queries. With the same search budget, which approach finds more expected updates on time?
 
-<a name="next-steps"></a>
-**Next steps for the model**
-
-- [ ] Publish datasets from our research agent that show each round’s queries, results, and new facts. <https://github.com/division-sign-labs/wouldfind/issues/1>
-- [ ] Release the model. It will filter results against your criteria and, on request, extract and reconcile facts across rounds. <https://github.com/division-sign-labs/wouldfind/issues/2>
 
 ## Quickstart
 
