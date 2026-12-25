@@ -127,6 +127,14 @@ def to_text(report, *, full=False, width=None, color=None):
         lines.append(
             f"Possible duplicates: {len(report['possible_duplicates'])} matching title groups. See --all."
         )
+    if report.get("near_misses"):
+        lines.extend(["", bold("Possible label mismatches")])
+        lines.append("These results differ from a listed URL only in form. They do not count.")
+        for miss in report["near_misses"]:
+            side = report.get("names", {}).get(miss["side"], miss["side"])
+            lines.append(f"{_flat(miss['event'])}  ·  {_flat(side)}  ·  {_short(miss['date'])}")
+            lines.append("  listed  " + _flat(miss["listed"]))
+            lines.append("  found   " + _flat(miss["found"]))
     if report["expected"]:
         lines.extend(["", bold("Expected updates")])
         for row in events(report):
